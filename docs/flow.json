@@ -1,0 +1,1281 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "CrestML",
+  "category": "phylo",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "src/alignment.hpp",
+      "src/bionj.hpp",
+      "src/likelihood.hpp",
+      "src/main.cpp",
+      "src/models.hpp",
+      "src/search.hpp",
+      "src/tree.hpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-13"
+  },
+  "inputs": [
+    {
+      "id": "msa",
+      "label": "Alignment",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "tree",
+      "label": "Unrooted tree",
+      "format": "Newick with branch lengths"
+    }
+  ],
+  "stages": [
+    {
+      "id": "alignment",
+      "title": "Encode and compress alignment",
+      "detail": "Each unique sequence becomes a tip; count states with +1 pseudocounts and weight repeated columns.",
+      "methods": [
+        "substitution_model/state_frequencies/state_frequency_estimation"
+      ],
+      "condition": null,
+      "drops": "All-missing columns",
+      "reads": [
+        "msa"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            21,
+            21
+          ],
+          "snippet": "exec \"$SCRIPT_DIR/crestml\" \"$MSA\" \"$OUT\" \"$THREADS\""
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            36,
+            36
+          ],
+          "snippet": "crestml::Alignment aln = crestml::Alignment::load_fasta(msa_path);"
+        },
+        {
+          "file": "src/alignment.hpp",
+          "lines": [
+            116,
+            116
+          ],
+          "snippet": "std::ifstream in(path, std::ios::binary);"
+        },
+        {
+          "file": "src/alignment.hpp",
+          "lines": [
+            187,
+            187
+          ],
+          "snippet": "(static_cast<double>(strict_aa_count) / total_informative > 0.005 ||"
+        },
+        {
+          "file": "src/alignment.hpp",
+          "lines": [
+            188,
+            188
+          ],
+          "snippet": "static_cast<double>(acgtu_count) / total_informative < 0.85)) {"
+        },
+        {
+          "file": "src/alignment.hpp",
+          "lines": [
+            197,
+            197
+          ],
+          "snippet": "for (int s = 0; s < aln.n_states; ++s) aln.empirical_pi[s] = 1.0; // tiny pseudocount"
+        },
+        {
+          "file": "src/alignment.hpp",
+          "lines": [
+            213,
+            213
+          ],
+          "snippet": "for (int s = 0; s < 4; ++s) if (m & (1u << s)) aln.empirical_pi[s] += w;"
+        },
+        {
+          "file": "src/alignment.hpp",
+          "lines": [
+            226,
+            226
+          ],
+          "snippet": "for (int s = 0; s < 20; ++s) if (m & (1u << s)) aln.empirical_pi[s] += w;"
+        },
+        {
+          "file": "src/alignment.hpp",
+          "lines": [
+            261,
+            261
+          ],
+          "snippet": "auto [it, inserted] = uniq_map.emplace(&encoded[i], static_cast<int>(aln.rep_members.size()));"
+        },
+        {
+          "file": "src/alignment.hpp",
+          "lines": [
+            301,
+            301
+          ],
+          "snippet": "if (all_gap) continue;"
+        },
+        {
+          "file": "src/alignment.hpp",
+          "lines": [
+            308,
+            308
+          ],
+          "snippet": "aln.weight[it->second] += 1;"
+        }
+      ]
+    },
+    {
+      "id": "dna_model",
+      "title": "Set DNA rates",
+      "detail": "Set six GTR rates from pair counts and empirical base frequencies.",
+      "methods": [
+        "substitution_model/nucleotide_model/general_time_reversible"
+      ],
+      "condition": "If DNA",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            46,
+            46
+          ],
+          "snippet": ": crestml::SubstModel::make_gtr(aln.init_gtr_rates, aln.empirical_pi, 1.0);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            59,
+            59
+          ],
+          "snippet": ": crestml::SubstModel::make_gtr(aln.init_gtr_rates, aln.empirical_pi, 0.8);"
+        },
+        {
+          "file": "src/alignment.hpp",
+          "lines": [
+            394,
+            394
+          ],
+          "snippet": "init_gtr_rates[idx++] = std::max(0.05, sym / (empirical_pi[i] * empirical_pi[j]));"
+        },
+        {
+          "file": "src/models.hpp",
+          "lines": [
+            456,
+            456
+          ],
+          "snippet": "m.exch[i][j] = m.exch[j][i] = std::max(1e-4, rates6[idx++]);"
+        },
+        {
+          "file": "src/models.hpp",
+          "lines": [
+            297,
+            297
+          ],
+          "snippet": "Q[i][j] = exch[i][j] * pi[j];"
+        }
+      ]
+    },
+    {
+      "id": "protein_model",
+      "title": "Set protein rates",
+      "detail": "Use the fixed 20-state LG rate matrix and table frequencies.",
+      "methods": [
+        "substitution_model/amino_acid_model/empirical_amino_acid_matrix"
+      ],
+      "condition": "If protein",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            45,
+            45
+          ],
+          "snippet": "? crestml::SubstModel::make_lg(nullptr, 1.0)"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            58,
+            58
+          ],
+          "snippet": "? crestml::SubstModel::make_lg(nullptr, 0.8)"
+        },
+        {
+          "file": "src/models.hpp",
+          "lines": [
+            465,
+            465
+          ],
+          "snippet": "m.n_states = 20;"
+        },
+        {
+          "file": "src/models.hpp",
+          "lines": [
+            469,
+            469
+          ],
+          "snippet": "m.pi[i] = custom_freqs ? custom_freqs[i] : LG_FREQ[i];"
+        },
+        {
+          "file": "src/models.hpp",
+          "lines": [
+            475,
+            475
+          ],
+          "snippet": "m.exch[i][j] = m.exch[j][i] = LG_LOWER[idx++];"
+        }
+      ]
+    },
+    {
+      "id": "gamma_rates",
+      "title": "Mix four site rates",
+      "detail": "Average four equal-weight gamma categories; start α at 0.8, or 1 for ≤2 tips.",
+      "methods": [
+        "rate_heterogeneity/parametric_rate_distribution/discrete_gamma"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            43,
+            43
+          ],
+          "snippet": "if (aln.n_taxa <= 2) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            45,
+            45
+          ],
+          "snippet": "? crestml::SubstModel::make_lg(nullptr, 1.0)"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            58,
+            58
+          ],
+          "snippet": "? crestml::SubstModel::make_lg(nullptr, 0.8)"
+        },
+        {
+          "file": "src/models.hpp",
+          "lines": [
+            174,
+            174
+          ],
+          "snippet": "double x1 = inv_gammp(alpha, 0.25);"
+        },
+        {
+          "file": "src/models.hpp",
+          "lines": [
+            182,
+            182
+          ],
+          "snippet": "rates[0] = std::max(1e-8, 4.0 * c1);"
+        },
+        {
+          "file": "src/models.hpp",
+          "lines": [
+            187,
+            187
+          ],
+          "snippet": "double mean = 0.25 * (rates[0] + rates[1] + rates[2] + rates[3]);"
+        },
+        {
+          "file": "src/models.hpp",
+          "lines": [
+            188,
+            188
+          ],
+          "snippet": "for (int k = 0; k < 4; ++k) rates[k] /= mean;"
+        },
+        {
+          "file": "src/bionj.hpp",
+          "lines": [
+            43,
+            43
+          ],
+          "snippet": "double avg_p = 0.25 * (Pd[0][a][b] + Pd[1][a][b] + Pd[2][a][b] + Pd[3][a][b]);"
+        }
+      ]
+    },
+    {
+      "id": "starting_tree",
+      "title": "Build a distance tree",
+      "detail": "Use pair likelihoods up to 3000 tips, then mismatch inversion; apply variance-weighted neighbor joining.",
+      "methods": [
+        "starting_tree/distance_based/neighbor_joining"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            48,
+            48
+          ],
+          "snippet": "crestml::Tree trivial_tree = crestml::build_bionj_tree(aln, init_m, pair_d);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            62,
+            62
+          ],
+          "snippet": "crestml::Tree tree = crestml::build_bionj_tree(aln, init_model, dummy_d);"
+        },
+        {
+          "file": "src/bionj.hpp",
+          "lines": [
+            26,
+            26
+          ],
+          "snippet": "out_pair_dist_if_two = BL_MIN;"
+        },
+        {
+          "file": "src/bionj.hpp",
+          "lines": [
+            68,
+            68
+          ],
+          "snippet": "out_pair_dist_if_two = std::clamp(ml_d[best_g], BL_MIN, BL_MAX);"
+        },
+        {
+          "file": "src/bionj.hpp",
+          "lines": [
+            78,
+            78
+          ],
+          "snippet": "const bool use_ml_pair = (N <= 3000);"
+        },
+        {
+          "file": "src/bionj.hpp",
+          "lines": [
+            195,
+            195
+          ],
+          "snippet": "dist = model.invert_pdiff(pdiff) / rel_r;"
+        },
+        {
+          "file": "src/bionj.hpp",
+          "lines": [
+            269,
+            269
+          ],
+          "snippet": "dist = std::clamp(x1 - grad / curv, x0, x2);"
+        },
+        {
+          "file": "src/bionj.hpp",
+          "lines": [
+            570,
+            570
+          ],
+          "snippet": "if (row_min - ri < g_min) {"
+        },
+        {
+          "file": "src/bionj.hpp",
+          "lines": [
+            601,
+            601
+          ],
+          "snippet": "lam = std::clamp(0.5 + vdiff_sum / (2.0 * (m - 2) * vab), 0.0, 1.0);"
+        },
+        {
+          "file": "src/bionj.hpp",
+          "lines": [
+            616,
+            616
+          ],
+          "snippet": "double dux = std::max(0.0, lam * old_dax + (1.0 - lam) * old_dbx - shift);"
+        }
+      ]
+    },
+    {
+      "id": "likelihood",
+      "title": "Score tree likelihoods",
+      "detail": "Use Felsenstein pruning on all patterns; reuse partials for local NNI/SPR scoring and branch fitting.",
+      "methods": [
+        "likelihood_evaluation/exact_evaluation/felsenstein_pruning",
+        "likelihood_evaluation/approximate_evaluation/local_move_scoring"
+      ],
+      "condition": "If ≥3 tips",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            66,
+            66
+          ],
+          "snippet": "crestml::LikelihoodEngine eng(aln, init_model, threads);"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            389,
+            389
+          ],
+          "snippet": "for (int idx = 0; idx < 16; ++idx) out_p[idx] = v1[idx] * v2[idx];"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            686,
+            686
+          ],
+          "snippet": "const_lnL += static_cast<double>(aln.weight[p]) *"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1168,
+            1168
+          ],
+          "snippet": "return eval_edge_lnL(e.u, bu, e.v, bv, e.len, true);"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            152,
+            152
+          ],
+          "snippet": "t_center = eng.optimize_edge_length_ws(N, &su, N, &sv, t_center, 5, lnl, ws_A, ws_wt, ws_pats, allow_omp);"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            154,
+            154
+          ],
+          "snippet": "if (full_5branch && lnl > ref_lnL - 4.5) {"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            718,
+            718
+          ],
+          "snippet": "double half_t = std::max(BL_MIN, 0.5 * t_xy);"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            720,
+            720
+          ],
+          "snippet": "double fast_lnL = eng.eval_edge_lnL(N, &sc_eval, s, bs, ts_orig, allow_omp);"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            950,
+            950
+          ],
+          "snippet": "tps = eng.optimize_edge_length(N, &sc0, s, bs, tps, 4, lnl);"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            953,
+            953
+          ],
+          "snippet": "txp = eng.optimize_edge_length(rc.x, bx, N, &sc1, txp, 4, lnl);"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            956,
+            956
+          ],
+          "snippet": "tpy = eng.optimize_edge_length(rc.y, by, N, &sc1, tpy, 4, lnl);"
+        }
+      ]
+    },
+    {
+      "id": "parameters",
+      "title": "Fit branches and model",
+      "detail": "Alternate clipped Newton branch fitting with golden-section model fits; bound α to 0.05–50.",
+      "methods": [
+        "parameter_optimisation/univariate_search/newton_raphson",
+        "parameter_optimisation/univariate_search/brent_search",
+        "parameter_optimisation/schedule/alternating_rounds"
+      ],
+      "condition": "If ≥3 tips",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            67,
+            67
+          ],
+          "snippet": "double cur_lnL = eng.optimize_all_branches(tree, 5);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            68,
+            68
+          ],
+          "snippet": "cur_lnL = eng.optimize_model_parameters(tree, true);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            69,
+            69
+          ],
+          "snippet": "cur_lnL = eng.optimize_all_branches(tree, 6);"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1053,
+            1053
+          ],
+          "snippet": "step = -d1 / d2;"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1055,
+            1055
+          ],
+          "snippet": "step = std::clamp(step, -max_step, max_step);"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1072,
+            1072
+          ],
+          "snippet": "t_cand = 0.5 * (t + t_cand);"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1271,
+            1271
+          ],
+          "snippet": "const double gr = 0.6180339887498949;"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1284,
+            1284
+          ],
+          "snippet": "c = b - gr * (b - a);"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1324,
+            1324
+          ],
+          "snippet": "brent_log_param(model.alpha, 0.05, 50.0, 9, [](SubstModel& m, double val) {"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1332,
+            1332
+          ],
+          "snippet": "for (int sweep = 0; sweep < 2; ++sweep) {"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1354,
+            1354
+          ],
+          "snippet": "cur_lnL = optimize_all_branches(tree, 4);"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1356,
+            1356
+          ],
+          "snippet": "if (cur_lnL - prev_sweep_lnL < 0.05) break;"
+        }
+      ]
+    },
+    {
+      "id": "frequencies",
+      "title": "Select frequencies by BIC",
+      "detail": "Compare uniform/table and variable frequencies at fixed branches; fit three retained DNA frequency ratios.",
+      "methods": [
+        "substitution_model/state_frequencies/state_frequency_estimation"
+      ],
+      "condition": "If ≥3 tips",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1304,
+            1304
+          ],
+          "snippet": "SubstModel m_std = SubstModel::make_lg(nullptr, model.alpha);"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1305,
+            1305
+          ],
+          "snippet": "SubstModel m_emp = SubstModel::make_lg(aln.empirical_pi, model.alpha);"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1313,
+            1313
+          ],
+          "snippet": "double bic_emp = -2.0 * lnl_emp + 19.0 * std::log(std::max(10.0, aln.total_non_gap_sites));"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1364,
+            1364
+          ],
+          "snippet": "m_eq.pi[0] = m_eq.pi[1] = m_eq.pi[2] = m_eq.pi[3] = 0.25;"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1370,
+            1370
+          ],
+          "snippet": "double bic_f  = -2.0 * lnl_f + 3.0 * std::log(std::max(10.0, aln.total_non_gap_sites));"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1379,
+            1379
+          ],
+          "snippet": "brent_log_param(ratio, 0.05, 20.0, 6, [s](SubstModel& m, double r_val) {"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1388,
+            1388
+          ],
+          "snippet": "for (int k = 0; k < 4; ++k) m.pi[k] = w[k] / sum;"
+        }
+      ]
+    },
+    {
+      "id": "starting_pool",
+      "title": "Compare starting trees",
+      "detail": "Refine 2 or 4 distance trees with branches and NNI; retain the highest likelihood tree.",
+      "methods": [
+        "topology_search/multi_start/independent_multi_start"
+      ],
+      "condition": "If 3–2500 tips",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            77,
+            77
+          ],
+          "snippet": "if (N <= 2500) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            78,
+            78
+          ],
+          "snippet": "const bool include_boot = (N <= 1800) && (!eng.is_site_parallel());"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            79,
+            79
+          ],
+          "snippet": "const int n_start_cands = include_boot ? 4 : 2;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            87,
+            87
+          ],
+          "snippet": "start_trees[1] = crestml::build_bionj_tree(aln, eng.model, dummy_d);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            95,
+            95
+          ],
+          "snippet": "std::poisson_distribution<int> pois(static_cast<double>(aln.weight[p]));"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            98,
+            98
+          ],
+          "snippet": "start_trees[b] = crestml::build_bionj_tree(aln, eng.model, dummy_d, &boot_wt);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            112,
+            112
+          ],
+          "snippet": "loc_searcher.nni_hill_climb(start_trees[m], lnl, 6, true);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            121,
+            121
+          ],
+          "snippet": "tmp_searcher.nni_hill_climb(start_trees[m], lnl, 5, true);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            128,
+            128
+          ],
+          "snippet": "if (start_lnLs[m] > start_lnLs[best_m] + 1e-3) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            136,
+            136
+          ],
+          "snippet": "tree = std::move(start_trees[best_m]);"
+        }
+      ]
+    },
+    {
+      "id": "nni",
+      "title": "Swap adjacent subtrees",
+      "detail": "Test both NNI swaps; accept gains >0.0001 for up to 20 rounds, then refit model and branches.",
+      "methods": [
+        "topology_search/local_rearrangement/nni_hill_climbing"
+      ],
+      "condition": "If ≥4 tips",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            606,
+            606
+          ],
+          "snippet": "if (N < 4) return 0;"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            283,
+            283
+          ],
+          "snippet": "if (lnl1 > lnl0 + 1e-4 && lnl1 >= lnl2) {"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            295,
+            295
+          ],
+          "snippet": "} else if (lnl2 > lnl0 + 1e-4 && lnl2 > lnl1) {"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            637,
+            637
+          ],
+          "snippet": "if (m == 0) break;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            144,
+            144
+          ],
+          "snippet": "int nni1 = searcher.nni_hill_climb(tree, cur_lnL, 20, true);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            149,
+            149
+          ],
+          "snippet": "cur_lnL = eng.optimize_model_parameters(tree, true);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            150,
+            150
+          ],
+          "snippet": "cur_lnL = eng.optimize_all_branches(tree, 5);"
+        }
+      ]
+    },
+    {
+      "id": "spr",
+      "title": "Regraft subtrees",
+      "detail": "Explore SPR regrafts to radius 16–24; follow each pass with up to 12 NNI rounds and branch fitting.",
+      "methods": [
+        "topology_search/local_rearrangement/spr_hill_climbing"
+      ],
+      "condition": "If ≥5 tips",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            1286,
+            1286
+          ],
+          "snippet": "if (N < 5) return 0;"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            725,
+            725
+          ],
+          "snippet": "if (y >= N && depth < max_radius && (depth <= 2 || fast_lnL > base_lnL - lazy_drop_thresh)) {"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            966,
+            966
+          ],
+          "snippet": "double best_spr_lnL = base_lnL + 1e-4;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            154,
+            154
+          ],
+          "snippet": "int spr_radius = (N <= 800) ? 24 : (N <= 3000 ? 20 : 16);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            156,
+            156
+          ],
+          "snippet": "int max_spr_rounds = is_supermatrix ? 5 : ((N <= 800) ? 8 : 7);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            160,
+            160
+          ],
+          "snippet": "if (elapsed_sec() > soft_time_budget * 0.65) break;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            163,
+            163
+          ],
+          "snippet": "int spr_moves = searcher.spr_round(tree, cur_lnL, spr_radius, spr_max_cands, 30.0);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            164,
+            164
+          ],
+          "snippet": "int nni_moves = searcher.nni_hill_climb(tree, cur_lnL, 12, true);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            165,
+            165
+          ],
+          "snippet": "cur_lnL = eng.optimize_all_branches(tree, 5);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            174,
+            174
+          ],
+          "snippet": "if (spr_moves == 0 && nni_moves == 0) break;"
+        }
+      ]
+    },
+    {
+      "id": "perturbation",
+      "title": "Perturb and refine the tree",
+      "detail": "Perturb weak or short edges with NNI; refine by NNI/SPR and retain gains >0.001.",
+      "methods": [
+        "topology_search/stochastic_search/iterated_perturbation_search"
+      ],
+      "condition": "If ≥5 tips",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            646,
+            646
+          ],
+          "snippet": "if (N < 5) return 0;"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            652,
+            652
+          ],
+          "snippet": "if (sup <= max_support_to_perturb || tree.edges[e].len < 0.025) {"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            665,
+            665
+          ],
+          "snippet": "int take = std::max(1, static_cast<int>(by_len.size() * 0.20));"
+        },
+        {
+          "file": "src/search.hpp",
+          "lines": [
+            688,
+            688
+          ],
+          "snippet": "tree.apply_nni_swap(u, v, pick_u, pick_v);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            192,
+            192
+          ],
+          "snippet": "const int max_waves = (N <= 300) ? 3 : 2;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            215,
+            215
+          ],
+          "snippet": "int pert = loc_s.perturb_weak_branches(cand_trees[k], fracs[k % 8], 4.0);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            219,
+            219
+          ],
+          "snippet": "loc_s.nni_hill_climb(cand_trees[k], lnl, 18, true);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            221,
+            221
+          ],
+          "snippet": "loc_s.spr_sweep(cand_trees[k], lnl, std::min(16, spr_radius), 28, 24.0);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            230,
+            230
+          ],
+          "snippet": "double win_lnL = best_lnL + 1e-3;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            251,
+            251
+          ],
+          "snippet": "int max_ils_iters = is_supermatrix ? 2 : ((N <= 1500) ? 6 : (N <= 4000 ? 3 : 2));"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            256,
+            256
+          ],
+          "snippet": "if (elapsed_sec() > soft_time_budget * 0.85) break;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            262,
+            262
+          ],
+          "snippet": "int pert = searcher.perturb_weak_branches(cand_tree, frac, 4.0);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            266,
+            266
+          ],
+          "snippet": "searcher.nni_hill_climb(cand_tree, cand_lnL, 16, true);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            268,
+            268
+          ],
+          "snippet": "searcher.spr_round(cand_tree, cand_lnL, std::min(14, spr_radius), 24, 24.0);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            273,
+            273
+          ],
+          "snippet": "if (cand_lnL > best_lnL + 1e-3) {"
+        }
+      ]
+    },
+    {
+      "id": "output_tree",
+      "title": "Polish and write the tree",
+      "detail": "Recheck frequencies and fit ≥3-tip trees; restore identical tips with 1e-6 branches and write Newick.",
+      "methods": [
+        "model_selection/model_comparison/information_criterion_search"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            43,
+            43
+          ],
+          "snippet": "if (aln.n_taxa <= 2) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            49,
+            49
+          ],
+          "snippet": "trivial_tree.write_newick_file(out_path, aln, pair_d);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            294,
+            294
+          ],
+          "snippet": "if (improved_in_perturbation && elapsed_sec() < soft_time_budget * 0.90) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            295,
+            295
+          ],
+          "snippet": "int post_spr = searcher.spr_round(tree, cur_lnL, std::min(18, spr_radius), std::min(32, spr_max_cands), 26.0);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            305,
+            305
+          ],
+          "snippet": "cur_lnL = eng.optimize_model_parameters(tree, true);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            306,
+            306
+          ],
+          "snippet": "cur_lnL = eng.optimize_all_branches(tree, 8);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            307,
+            307
+          ],
+          "snippet": "cur_lnL = eng.optimize_all_branches(tree, 8);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            310,
+            310
+          ],
+          "snippet": "double verify_fresh = eng.tree_lnL(tree);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            315,
+            315
+          ],
+          "snippet": "tree.write_newick_file(out_path, aln);"
+        },
+        {
+          "file": "src/tree.hpp",
+          "lines": [
+            15,
+            15
+          ],
+          "snippet": "inline constexpr double BL_MIN = 1e-6;"
+        },
+        {
+          "file": "src/tree.hpp",
+          "lines": [
+            171,
+            171
+          ],
+          "snippet": "std::string left = build_duplicate_clade(members, orig_names, lo, mid);"
+        },
+        {
+          "file": "src/tree.hpp",
+          "lines": [
+            175,
+            175
+          ],
+          "snippet": "append_bl(res, BL_MIN);"
+        },
+        {
+          "file": "src/tree.hpp",
+          "lines": [
+            189,
+            189
+          ],
+          "snippet": "leaf_str[u] = build_duplicate_clade(mem, aln.orig_names, 0, static_cast<int>(mem.size()));"
+        },
+        {
+          "file": "src/tree.hpp",
+          "lines": [
+            308,
+            308
+          ],
+          "snippet": "out.write(nwk.data(), static_cast<std::streamsize>(nwk.size()));"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1313,
+            1313
+          ],
+          "snippet": "double bic_emp = -2.0 * lnl_emp + 19.0 * std::log(std::max(10.0, aln.total_non_gap_sites));"
+        },
+        {
+          "file": "src/likelihood.hpp",
+          "lines": [
+            1370,
+            1370
+          ],
+          "snippet": "double bic_f  = -2.0 * lnl_f + 3.0 * std::log(std::max(10.0, aln.total_non_gap_sites));"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "alignment"
+    ],
+    [
+      "dna_model",
+      "protein_model"
+    ],
+    [
+      "gamma_rates"
+    ],
+    [
+      "starting_tree"
+    ],
+    [
+      "likelihood"
+    ],
+    [
+      "parameters"
+    ],
+    [
+      "frequencies"
+    ],
+    [
+      "starting_pool"
+    ],
+    [
+      "nni"
+    ],
+    [
+      "spr"
+    ],
+    [
+      "perturbation"
+    ],
+    [
+      "output_tree"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 9,
+      "last_row": 9,
+      "label": "Up to 5–8 rounds, within time budget"
+    },
+    {
+      "first_row": 10,
+      "last_row": 10,
+      "label": "Up to 2–6 trials or 2–3 parallel waves"
+    }
+  ],
+  "bypass": []
+}

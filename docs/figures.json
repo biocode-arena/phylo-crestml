@@ -1,0 +1,27 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 13,
+  "flow_stage_titles": [
+    "Encode and compress alignment",
+    "Set DNA rates",
+    "Set protein rates",
+    "Mix four site rates",
+    "Build a distance tree",
+    "Score tree likelihoods",
+    "Fit branches and model",
+    "Select frequencies by BIC",
+    "Compare starting trees",
+    "Swap adjacent subtrees",
+    "Regraft subtrees",
+    "Perturb and refine the tree",
+    "Polish and write the tree"
+  ],
+  "tool": "CrestML",
+  "category": "phylo",
+  "ontology_task": "phylo",
+  "feed_date": "2026-11-13",
+  "ontology_row_count": 26,
+  "tool_method_count": 15,
+  "ontology_outside_count": 2,
+  "ontology_alt": "CrestML ranks 14 of 25 in phylo (Combined 72.5, SOTA baseline 82.4). It uses 15 ontology methods; 2 are outside the reference library (2 published in field)."
+}

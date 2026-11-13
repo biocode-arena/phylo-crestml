@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1677" viewBox="0 0 480 1677" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How CrestML works</title>
+<desc id="figure-description">CrestML, phylo: 13 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1676" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">CrestML</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">phylo · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="1182" width="464" height="125" fill="#edf2f3" rx="6" data-loop="0"/>
+<rect x="8" y="1327" width="464" height="125" fill="#edf2f3" rx="6" data-loop="1"/>
+<path d="M240,243 V255 H124 V267" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,243 V255 H356 V267" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M124,371 V383 H240 V395" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M356,371 V383 H240 V395" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,484 V508" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,597 V621" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,710 V734" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,823 V847" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,936 V960" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1049 V1073" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1162 V1186 H248.547 V1210" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1299 V1327 H255.182 V1355" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1444 V1476" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1565 V1589" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="msa"/>
+<rect x="34" y="1188" width="208.547" height="16" fill="#edf2f3"/>
+<path d="M27,1193 A6,6 0 1,0 28,1198 M27,1193 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="1199.96" font-size="11" fill="#56657a">Up to 5–8 rounds, within time budget</text>
+<rect x="34" y="1333" width="215.182" height="16" fill="#edf2f3"/>
+<path d="M27,1338 A6,6 0 1,0 28,1343 M27,1338 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="1344.96" font-size="11" fill="#56657a">Up to 2–6 trials or 2–3 parallel waves</text>
+<g data-stage="alignment">
+<rect x="16" y="136" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="155.96" font-size="11" fill="#56657a" font-weight="600">Substitution model</text>
+<text x="28" y="178.04" font-size="14" fill="#202c3a" font-weight="600">Encode and compress alignment</text>
+<text x="28" y="198.32" font-size="12" fill="#56657a">Each unique sequence becomes a tip; count states with +1</text>
+<text x="28" y="213.32" font-size="12" fill="#56657a">pseudocounts and weight repeated columns.</text>
+<text x="28" y="227.96" font-size="11" fill="#56657a">Drops: all-missing columns</text>
+</g>
+<g data-stage="dna_model">
+<rect x="16" y="267" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="286.96" font-size="11" fill="#56657a" font-weight="600">Substitution model · If DNA</text>
+<text x="28" y="309.04" font-size="14" fill="#202c3a" font-weight="600">Set DNA rates</text>
+<text x="28" y="329.32" font-size="12" fill="#56657a">Set six GTR rates from pair</text>
+<text x="28" y="344.32" font-size="12" fill="#56657a">counts and empirical base</text>
+<text x="28" y="359.32" font-size="12" fill="#56657a">frequencies.</text>
+</g>
+<g data-stage="protein_model">
+<rect x="248" y="267" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="260" y="286.96" font-size="11" fill="#56657a" font-weight="600">Substitution model · If protein</text>
+<text x="260" y="309.04" font-size="14" fill="#202c3a" font-weight="600">Set protein rates</text>
+<text x="260" y="329.32" font-size="12" fill="#56657a">Use the fixed 20-state LG rate</text>
+<text x="260" y="344.32" font-size="12" fill="#56657a">matrix and table frequencies.</text>
+</g>
+<g data-stage="gamma_rates">
+<rect x="16" y="395" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="414.96" font-size="11" fill="#56657a" font-weight="600">Rate heterogeneity</text>
+<text x="28" y="437.04" font-size="14" fill="#202c3a" font-weight="600">Mix four site rates</text>
+<text x="28" y="457.32" font-size="12" fill="#56657a">Average four equal-weight gamma categories; start α at 0.8, or 1 for</text>
+<text x="28" y="472.32" font-size="12" fill="#56657a">≤2 tips.</text>
+</g>
+<g data-stage="starting_tree">
+<rect x="16" y="508" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="527.96" font-size="11" fill="#56657a" font-weight="600">Starting tree</text>
+<text x="28" y="550.04" font-size="14" fill="#202c3a" font-weight="600">Build a distance tree</text>
+<text x="28" y="570.32" font-size="12" fill="#56657a">Use pair likelihoods up to 3000 tips, then mismatch inversion; apply</text>
+<text x="28" y="585.32" font-size="12" fill="#56657a">variance-weighted neighbor joining.</text>
+</g>
+<g data-stage="likelihood">
+<rect x="16" y="621" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="640.96" font-size="11" fill="#56657a" font-weight="600">Likelihood evaluation · If ≥3 tips</text>
+<text x="28" y="663.04" font-size="14" fill="#202c3a" font-weight="600">Score tree likelihoods</text>
+<text x="28" y="683.32" font-size="12" fill="#56657a">Use Felsenstein pruning on all patterns; reuse partials for local</text>
+<text x="28" y="698.32" font-size="12" fill="#56657a">NNI/SPR scoring and branch fitting.</text>
+</g>
+<g data-stage="parameters">
+<rect x="16" y="734" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="753.96" font-size="11" fill="#56657a" font-weight="600">Parameter optimisation · If ≥3 tips</text>
+<text x="28" y="776.04" font-size="14" fill="#202c3a" font-weight="600">Fit branches and model</text>
+<text x="28" y="796.32" font-size="12" fill="#56657a">Alternate clipped Newton branch fitting with golden-section model</text>
+<text x="28" y="811.32" font-size="12" fill="#56657a">fits; bound α to 0.05–50.</text>
+</g>
+<g data-stage="frequencies">
+<rect x="16" y="847" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="866.96" font-size="11" fill="#56657a" font-weight="600">Substitution model · If ≥3 tips</text>
+<text x="28" y="889.04" font-size="14" fill="#202c3a" font-weight="600">Select frequencies by BIC</text>
+<text x="28" y="909.32" font-size="12" fill="#56657a">Compare uniform/table and variable frequencies at fixed branches; fit</text>
+<text x="28" y="924.32" font-size="12" fill="#56657a">three retained DNA frequency ratios.</text>
+</g>
+<g data-stage="starting_pool">
+<rect x="16" y="960" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="979.96" font-size="11" fill="#56657a" font-weight="600">Topology search · If 3–2500 tips</text>
+<text x="28" y="1002.04" font-size="14" fill="#202c3a" font-weight="600">Compare starting trees</text>
+<text x="28" y="1022.32" font-size="12" fill="#56657a">Refine 2 or 4 distance trees with branches and NNI; retain the highest</text>
+<text x="28" y="1037.32" font-size="12" fill="#56657a">likelihood tree.</text>
+</g>
+<g data-stage="nni">
+<rect x="16" y="1073" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1092.96" font-size="11" fill="#56657a" font-weight="600">Topology search · If ≥4 tips</text>
+<text x="28" y="1115.04" font-size="14" fill="#202c3a" font-weight="600">Swap adjacent subtrees</text>
+<text x="28" y="1135.32" font-size="12" fill="#56657a">Test both NNI swaps; accept gains &gt;0.0001 for up to 20 rounds, then</text>
+<text x="28" y="1150.32" font-size="12" fill="#56657a">refit model and branches.</text>
+</g>
+<g data-stage="spr">
+<rect x="16" y="1210" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1229.96" font-size="11" fill="#56657a" font-weight="600">Topology search · If ≥5 tips</text>
+<text x="28" y="1252.04" font-size="14" fill="#202c3a" font-weight="600">Regraft subtrees</text>
+<text x="28" y="1272.32" font-size="12" fill="#56657a">Explore SPR regrafts to radius 16–24; follow each pass with up to 12</text>
+<text x="28" y="1287.32" font-size="12" fill="#56657a">NNI rounds and branch fitting.</text>
+</g>
+<g data-stage="perturbation">
+<rect x="16" y="1355" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="1367" width="8" height="8" transform="rotate(45 32 1371)" fill="#D55E00"/>
+<text x="40" y="1374.96" font-size="11" fill="#56657a" font-weight="600">Topology search · If ≥5 tips</text>
+<text x="28" y="1397.04" font-size="14" fill="#202c3a" font-weight="600">Perturb and refine the tree</text>
+<text x="28" y="1417.32" font-size="12" fill="#56657a">Perturb weak or short edges with NNI; refine by NNI/SPR and retain</text>
+<text x="28" y="1432.32" font-size="12" fill="#56657a">gains &gt;0.001.</text>
+</g>
+<g data-stage="output_tree">
+<rect x="16" y="1476" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="1488" width="8" height="8" transform="rotate(45 32 1492)" fill="#D55E00"/>
+<text x="40" y="1495.96" font-size="11" fill="#56657a" font-weight="600">Model selection</text>
+<text x="28" y="1518.04" font-size="14" fill="#202c3a" font-weight="600">Polish and write the tree</text>
+<text x="28" y="1538.32" font-size="12" fill="#56657a">Recheck frequencies and fit ≥3-tip trees; restore identical tips with</text>
+<text x="28" y="1553.32" font-size="12" fill="#56657a">1e-6 branches and write Newick.</text>
+</g>
+<g data-input="msa">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Alignment</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g>
+<rect x="16" y="1589" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1609.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Unrooted tree</text>
+<text x="240" y="1626.96" font-size="11" fill="#56657a" text-anchor="middle">Newick with branch lengths</text>
+</g>
+<rect x="16" y="1655" width="8" height="8" transform="rotate(45 20 1659)" fill="#D55E00"/>
+<text x="30" y="1662.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>
